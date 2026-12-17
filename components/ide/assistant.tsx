@@ -7,6 +7,7 @@ import {
   PUBLICATIONS, RESUME, SKILL_GROUPS, WORKSPACE,
   type FileId, type SiteData,
 } from '@/lib/ide-data'
+import { THEMES } from './chrome'
 import { CloseIcon, SparkIcon } from './icons'
 
 /**
@@ -23,7 +24,7 @@ function buildKb(d: SiteData): Entry[] {
     keys: ['lfx', 'mentor', 'kyverno', 'linux foundation', 'selected', 'term 3', 'policy'],
     answer:
       `${MENTORSHIP.program}, CNCF ${MENTORSHIP.term} (${MENTORSHIP.period}).\n\n` +
-      `${MENTORSHIP.project}\n\n${MENTORSHIP.summary}\n\nScope:\n` +
+      `${MENTORSHIP.project}\n\n${MENTORSHIP.summary}\n\nWhat Athang shipped:\n` +
       MENTORSHIP.deliverables.map((d) => `   ${d}`).join('\n'),
     open: 'opensource',
   },
@@ -95,7 +96,7 @@ function buildKb(d: SiteData): Entry[] {
   {
     keys: ['theme', 'color', 'dark', 'look'],
     answer:
-      'Nine themes ship with this site.\n\nDark: Athang Dark, Tokyo Night, Catppuccin, Nord, Gruvbox, Dracula.\nLight: Athang Light, GitHub Light, Solarized Light.\n\nThe first visit follows your system preference. Click the theme name in the status bar, or press Ctrl+K and search for "theme".',
+      `Choose from ${THEMES.length} themes.\n\n${THEMES.map((theme) => theme.name).join(' · ')}\n\nClick the theme name in the status bar, or press Ctrl+K and search for "theme".`,
   },
   {
     keys: ['terminal', 'command', 'shell', 'cli'],
@@ -241,7 +242,7 @@ export function Assistant({ onClose, onOpen }: { onClose: () => void; onOpen: (i
             ↑
           </button>
         </div>
-        <p className="mt-1.5 text-[10px] text-dim">Answers come from this site's own data.</p>
+        <p className="mt-1.5 text-[10px] text-dim">Answers come from this site’s own data.</p>
       </div>
     </aside>
   )

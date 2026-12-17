@@ -9,8 +9,8 @@ Live: https://www.athangkali.me
 ## Running it
 
 ```bash
-npm install
-npm run dev      # http://localhost:3000
+pnpm install --frozen-lockfile
+pnpm run dev      # http://localhost:3000
 ```
 
 ## Live statistics
@@ -21,7 +21,7 @@ LeetCode and GitHub numbers are never hardcoded. They refresh at two levels.
 `lib/live-stats.json`:
 
 ```bash
-npm run sync
+pnpm run sync
 ```
 
 It runs as part of `build`, so the server rendered HTML always ships correct
@@ -137,9 +137,11 @@ single template literals rather than several adjacent expressions.
 
 ## Themes
 
-Nine themes, six dark and three light, each redefining the same token contract
+Twelve themes, eight dark and four light, each redefining the same token contract
 in `app/globals.css`. A first visit follows the reader's OS preference; after
 that the choice persists in `localStorage`.
+
+The FX button in the status bar toggles visual effects. The site respects the system reduced motion setting. Press `Ctrl Alt Z` for Zen Mode and `Esc` to leave it. Middle-click a tab to close it and use File → Reopen Closed Tab to restore it.
 
 Every theme's `--dim`, `--gcm` and `--text` are tuned to clear WCAG AA against
 that theme's own `--bg`, and `--on-accent` is picked per theme, because white

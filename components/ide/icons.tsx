@@ -8,6 +8,12 @@ const box = (size = 16) => ({ width: size, height: size, viewBox: '0 0 16 16', f
 
 export function FileIcon({ kind, size = 15 }: { kind: string; size?: number }) {
   switch (kind) {
+    case 'diagram':
+      return (
+        <svg {...box(size)} fill="none" stroke="var(--accent)" strokeWidth="1.5" aria-hidden>
+          <path d="M8 1 15 8 8 15 1 8Z" />
+        </svg>
+      )
     case 'tsx':
       return (
         <svg {...box(size)} aria-hidden>

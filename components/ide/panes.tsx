@@ -1,7 +1,9 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { MotionContext, Particles } from './effects'
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useSiteData } from '@/lib/use-site-data'
+import { ArchitecturePane } from './architecture'
 import { DiffPane } from './diff'
 import {
   ABOUT, ALSO_KNOWN, CNCF_CARD, HERO, LINKS, MENTORSHIP, PROJECT_LIST, PUBLICATIONS,
@@ -67,13 +69,14 @@ function Pane({ id, comment, children }: { id: FileId; comment: string; children
   return (
     <div className="flex min-h-0 flex-1 overflow-hidden">
       <div ref={scrollRef} className="anim-fade relative flex-1 overflow-y-auto bg-bg scroll-thin">
+        {id === 'home' && <Particles />}
         <div className="gutter pointer-events-none absolute inset-y-0 left-0 hidden w-[44px] overflow-hidden py-14 text-[11px] leading-[26px] md:block">
           {Array.from({ length: 260 }, (_, i) => (
             <div key={i} className="pr-4">{i + 1}</div>
           ))}
         </div>
 
-        <div className="mx-auto w-full max-w-[880px] px-6 py-14 md:pl-[92px] md:pr-10">
+        <div className="relative mx-auto w-full max-w-[880px] px-6 py-14 md:pl-[92px] md:pr-10">
           <p className="mb-10 text-[12px] text-gcm">{comment}</p>
           {children}
           <div className="h-24" />
@@ -184,7 +187,7 @@ function MentorshipCard({ full = false }: { full?: boolean }) {
           <>
             <p className="mt-5 max-w-[64ch] text-[12.5px] leading-[1.8] text-text/85">{m.context}</p>
             <div className="mt-9">
-              <Label>Scope</Label>
+              <Label>What I shipped</Label>
               <Bullets items={m.deliverables} />
             </div>
           </>
@@ -206,29 +209,29 @@ function MentorshipCard({ full = false }: { full?: boolean }) {
 /* ============================================================== home.tsx */
 
 function useTyped(words: string[]) {
+  const motion = useContext(MotionContext)
   const [out, setOut] = useState('')
   const [i, setI] = useState(0)
   const [back, setBack] = useState(false)
 
   useEffect(() => {
+    if (!motion) return
     const word = words[i % words.length]
     if (!back && out === word) {
       const t = setTimeout(() => setBack(true), 1900)
       return () => clearTimeout(t)
     }
-    if (back && out === '') {
-      setBack(false)
-      setI((n) => n + 1)
-      return
-    }
-    const t = setTimeout(
-      () => setOut(back ? word.slice(0, out.length - 1) : word.slice(0, out.length + 1)),
-      back ? 26 : 58,
-    )
+    const t = setTimeout(() => {
+      if (back && out.length === 1) {
+        setBack(false)
+        setI((n) => n + 1)
+      }
+      setOut(word.slice(0, out.length + (back ? -1 : 1)))
+    }, back ? 26 : 58)
     return () => clearTimeout(t)
-  }, [out, back, i, words])
+  }, [out, back, i, words, motion])
 
-  return out
+  return motion ? out : words[0]
 }
 
 export function HomePane({ onOpen }: { onOpen: (id: FileId) => void }) {
@@ -368,7 +371,7 @@ export function AboutPane() {
 
 /* =========================================================== projects.tsx */
 
-export function ProjectsPane() {
+export function ProjectsPane({ onOpen }: { onOpen: (id: FileId) => void }) {
   return (
     <Pane id="projects" comment="// projects.tsx">
       <PageTitle sub="Selected work, designed and built end to end.">Projects</PageTitle>
@@ -386,6 +389,13 @@ export function ProjectsPane() {
             <div className="mt-5 max-w-[68ch]">
               <Body>{p.blurb}</Body>
             </div>
+
+            <button
+              onClick={() => onOpen(p.architecture)}
+              className="mt-5 rounded border border-accent/50 bg-accent/10 px-4 py-2 text-[12px] text-accent transition hover:bg-accent/20"
+            >
+              ◇ Explore architecture →
+            </button>
 
             <div className="mt-7">
               <Bullets items={p.bullets} />
@@ -688,11 +698,50 @@ export function ExperiencePane() {
 
 /* =========================================================== skills.json */
 
-export function SkillsPane() {
+// Count each project once, including versioned names in the project stacks.
+const coverage = [
+  ['C++', 'C++20'], ['React', 'React.js'], ['Go'], ['Python'], ['TypeScript'], ['Redis'],
+].map((names) => {
+  const projects = PROJECT_LIST.filter((project) => project.stack.some((item) => names.includes(item)))
+  return { name: names[0], projects, percent: Math.round(100 * projects.length / PROJECT_LIST.length) }
+})
+
+export function SkillsPane({ onOpen }: { onOpen: (id: FileId) => void }) {
+  const [selected, setSelected] = useState(coverage[0])
   const d = useSiteData()
   return (
     <Pane id="skills" comment="// skills.json">
       <PageTitle sub="Technologies I work with, grouped by domain.">Skills</PageTitle>
+
+      <section className="mb-14">
+        <Label>Project usage</Label>
+        <p className="mb-6 text-[12px] text-dim">
+          Share of the {PROJECT_LIST.length} listed projects using each technology. Select a bar to explore the matching diagrams.
+        </p>
+        <div className="grid gap-x-10 gap-y-5 sm:grid-cols-2">
+          {coverage.map((item, i) => (
+            <button key={item.name} className="skill-bar group" aria-pressed={selected === item}
+              onClick={() => setSelected(item)}>
+              <span className="flex items-baseline justify-between text-[13px]">
+                {item.name}
+                <span className="text-[12px] tabular-nums">{item.percent}%</span>
+              </span>
+              <span className="mt-2 block overflow-hidden rounded-full bg-bg3">
+                <span style={{ width: item.percent + '%', animationDelay: i * 65 + 'ms' }} />
+              </span>
+            </button>
+          ))}
+        </div>
+        <div className="mt-7 border-l-2 border-accent bg-accent/5 px-5 py-4" aria-live="polite">
+          <p className="mb-2 text-[12px] text-dim">{selected.name} · {selected.projects.length} of {PROJECT_LIST.length} projects</p>
+          {selected.projects.map((project) => (
+            <button key={project.architecture} className="block py-1 text-left text-[12px] text-accent hover:underline"
+              onClick={() => onOpen(project.architecture)}>
+              ◇ {project.title} →
+            </button>
+          ))}
+        </div>
+      </section>
 
       <div className="space-y-12">
         {SKILL_GROUPS.map((g) => (
@@ -1044,8 +1093,14 @@ export function EditorPane({ id, onOpen }: { id: TabId; onOpen: (id: TabId) => v
   switch (id) {
     case 'home': return <HomePane onOpen={onOpen} />
     case 'about': return <AboutPane />
-    case 'projects': return <ProjectsPane />
-    case 'skills': return <SkillsPane />
+    case 'projects': return <ProjectsPane onOpen={onOpen} />
+    case 'fleet':
+    case 'orderbook':
+    case 'files':
+    case 'shortener':
+    case 'expenses':
+      return <ArchitecturePane id={id} onOpen={onOpen} />
+    case 'skills': return <SkillsPane onOpen={onOpen} />
     case 'experience': return <ExperiencePane />
     case 'opensource': return <OpenSourcePane onOpen={onOpen} />
     case 'publications': return <PublicationsPane />

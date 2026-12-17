@@ -15,7 +15,7 @@ export interface Cmd {
 }
 
 export function CommandPalette({
-  onClose, onOpen, onTheme, onTerminal, onAssistant, onSidebar, onShortcuts,
+  onClose, onOpen, onTheme, onTerminal, onAssistant, onSidebar, onShortcuts, onZen, onEffects, onReopen,
 }: {
   onClose: () => void
   onOpen: (id: FileId) => void
@@ -24,6 +24,9 @@ export function CommandPalette({
   onAssistant: () => void
   onSidebar: () => void
   onShortcuts: () => void
+  onZen: () => void
+  onEffects?: () => void
+  onReopen?: () => void
 }) {
   const [q, setQ] = useState('')
   const [sel, setSel] = useState(0)
@@ -40,6 +43,7 @@ export function CommandPalette({
     }))
 
     const actions: Cmd[] = [
+      { id: 'a:zen', label: 'View: Toggle Zen Mode', hint: 'Ctrl+Alt+Z', group: 'Actions', run: onZen },
       { id: 'a:terminal', label: 'View: Toggle Terminal', hint: 'Ctrl+`', group: 'Actions', run: onTerminal },
       { id: 'a:sidebar', label: 'View: Toggle Sidebar', hint: 'Ctrl+B', group: 'Actions', run: onSidebar },
       { id: 'a:assistant', label: 'Ask about Athang', hint: 'Ctrl+I', group: 'Actions', run: onAssistant },
@@ -62,6 +66,9 @@ export function CommandPalette({
       },
     ]
 
+    if (onEffects) actions.push({ id: 'a:effects', label: 'View: Toggle Visual Effects', group: 'Actions', run: onEffects })
+    if (onReopen) actions.push({ id: 'a:reopen', label: 'File: Reopen Closed Tab', group: 'Actions', run: onReopen })
+
     const themes: Cmd[] = THEMES.map((t) => ({
       id: `theme:${t.id}`,
       label: `Color Theme: ${t.name}`,
@@ -71,15 +78,13 @@ export function CommandPalette({
     }))
 
     return [...files, ...actions, ...themes]
-  }, [onOpen, onTheme, onTerminal, onAssistant, onSidebar, onShortcuts])
+  }, [onOpen, onTheme, onTerminal, onAssistant, onSidebar, onShortcuts, onZen, onEffects, onReopen])
 
   const results = useMemo(() => {
     const s = q.trim().toLowerCase()
     if (!s) return commands
     return commands.filter((c) => (c.label + c.group + (c.hint ?? '')).toLowerCase().includes(s))
   }, [q, commands])
-
-  useEffect(() => setSel(0), [q])
 
   useEffect(() => {
     listRef.current?.querySelector('[data-sel="true"]')?.scrollIntoView({ block: 'nearest' })
@@ -92,8 +97,6 @@ export function CommandPalette({
     else if (e.key === 'Escape') onClose()
   }
 
-  let lastGroup = ''
-
   return (
     <div className="anim-fade fixed inset-0 z-[70] flex items-start justify-center bg-black/50 pt-[12vh] backdrop-blur-[2px]" onClick={onClose}>
       <div
@@ -103,7 +106,7 @@ export function CommandPalette({
         <input
           autoFocus
           value={q}
-          onChange={(e) => setQ(e.target.value)}
+          onChange={(e) => { setQ(e.target.value); setSel(0) }}
           onKeyDown={key}
           placeholder="Type a file name, action or theme…"
           aria-label="Command palette"
@@ -112,7 +115,7 @@ export function CommandPalette({
         <div ref={listRef} className="max-h-[52vh] overflow-y-auto py-1 scroll-thin">
           {results.length === 0 && <p className="px-4 py-6 text-center text-[12px] text-dim">No matching commands</p>}
           {results.map((c, i) => {
-            const header = c.group !== lastGroup ? ((lastGroup = c.group), c.group) : null
+            const header = c.group !== results[i - 1]?.group ? c.group : null
             return (
               <div key={c.id}>
                 {header && (

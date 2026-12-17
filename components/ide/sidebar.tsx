@@ -9,8 +9,9 @@ import {
 import { ChevronIcon, FileIcon, GitIcon, SparkIcon } from './icons'
 import type { PanelId } from './chrome'
 
-const FOLDERS: { key: 'src' | 'data'; label: string }[] = [
+const FOLDERS: { key: 'src' | 'data' | 'diagrams'; label: string }[] = [
   { key: 'src', label: 'src' },
+  { key: 'diagrams', label: 'diagrams' },
   { key: 'data', label: 'data' },
 ]
 
@@ -23,7 +24,7 @@ function Explorer({
   onOpen: (id: FileId) => void
   onAssistant: () => void
 }) {
-  const [open, setOpen] = useState<Record<string, boolean>>({ src: true, data: true })
+  const [open, setOpen] = useState<Record<string, boolean>>({ src: true, diagrams: true, data: true })
   const rootFiles = FILES.filter((f) => f.folder === 'root')
 
   const row = (id: FileId, name: string, icon: string, depth: number) => (
@@ -104,7 +105,10 @@ interface Hit { id: FileId; file: string; line: string; icon: string }
 
 function buildIndex(oss: SiteData['oss']): Hit[] {
   const hits: Hit[] = []
-  PROJECT_LIST.forEach((p) => hits.push({ id: 'projects', file: 'projects.tsx', line: `${p.title}: ${p.stack.join(', ')}`, icon: 'tsx' }))
+  PROJECT_LIST.forEach((p) => {
+    hits.push({ id: 'projects', file: 'projects.tsx', line: `${p.title}: ${p.stack.join(', ')}`, icon: 'tsx' })
+    hits.push({ id: p.architecture, file: `${p.architecture}.excalidraw`, line: `${p.title} architecture`, icon: 'diagram' })
+  })
   oss.forEach((o) => hits.push({ id: 'opensource', file: 'opensource.go', line: `${o.repo}, ${o.merged} merged pull requests`, icon: 'go' }))
   SKILL_GROUPS.forEach((g) => hits.push({ id: 'skills', file: 'skills.json', line: `"${g.group}": [${g.items.join(', ')}]`, icon: 'json' }))
   hits.push({ id: 'experience', file: 'experience.ts', line: 'Full Stack Developer Intern, Aeons Technologies', icon: 'ts' })
@@ -120,7 +124,7 @@ function Search({ onOpen }: { onOpen: (id: FileId) => void }) {
   const [q, setQ] = useState('')
   const index = useMemo(() => buildIndex(d.oss), [d])
   const results = useMemo(
-    () => (q.trim().length < 2 ? [] : index.filter((h) => h.line.toLowerCase().includes(q.toLowerCase()))),
+    () => (q.trim().length < 2 ? [] : index.filter((h) => `${h.file} ${h.line}`.toLowerCase().includes(q.trim().toLowerCase()))),
     [q, index],
   )
 

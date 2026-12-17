@@ -8,6 +8,9 @@
 
 import live from './live-stats.json'
 
+export const DIAGRAMS = ['fleet', 'orderbook', 'files', 'shortener', 'expenses'] as const
+export type DiagramId = typeof DIAGRAMS[number]
+
 export type FileId =
   | 'home'
   | 'about'
@@ -18,11 +21,12 @@ export type FileId =
   | 'publications'
   | 'contact'
   | 'readme'
+  | DiagramId
 
 export interface EditorFile {
   id: FileId
   name: string
-  folder: 'src' | 'data' | 'root'
+  folder: 'src' | 'data' | 'diagrams' | 'root'
   lang: string
   icon: string
 }
@@ -41,6 +45,10 @@ export const FILES: EditorFile[] = [
   { id: 'publications', name: 'publications.bib', folder: 'data', lang: 'BibTeX', icon: 'bib' },
   { id: 'contact', name: 'contact.sh', folder: 'src', lang: 'Shell Script', icon: 'sh' },
   { id: 'readme', name: 'README.md', folder: 'root', lang: 'Markdown', icon: 'md' },
+  // Append to keep the existing Ctrl+1 through Ctrl+9 shortcuts stable.
+  ...DIAGRAMS.map((id): EditorFile => ({
+    id, name: `${id}.excalidraw`, folder: 'diagrams', lang: 'Diagram', icon: 'diagram',
+  })),
 ]
 
 export const RESUME = { name: 'Athang_Kali_Resume.pdf', href: '/Athang_Kali_Resume.pdf' }
@@ -140,8 +148,12 @@ const CNCF_CONTRIBUTIONS = 106
  * LFX Mentorship, CNCF 2026 Term 3. The lead credential on this site, so it
  * renders on home.tsx, opensource.go and experience.ts from this one object.
  */
+const completedAt = 'November 2026'
+const mentorshipResult = `in ${completedAt} with 10 merged pull requests`
+
 export const MENTORSHIP = {
-  status: 'Selected',
+  completedAt,
+  status: 'Completed',
   program: 'LFX Mentorship',
   term: '2026 Term 3',
   period: 'Sep 2026 to Nov 2026',
@@ -149,16 +161,16 @@ export const MENTORSHIP = {
   org: 'CNCF · Headlamp and Kyverno',
   project: 'Headlamp: Kyverno Policy Visualization and Operational Improvements',
   summary:
-    'Selected to build the visual and operational layer of the Headlamp Kyverno plugin, the interface operators use to manage Kyverno policies from inside the CNCF Kubernetes dashboard.',
+    `I completed my LFX mentorship ${mentorshipResult} for Headlamp’s Kyverno plugin. I built tools that help Kubernetes operators see which resources a policy matches and why a rule failed.`,
   context:
-    'Kyverno is a CNCF graduated policy engine that validates, mutates and generates Kubernetes resources across thousands of clusters. The Headlamp plugin already reports compliance metrics, policies, reports and violations, but it is entirely read only. An operator cannot see which resources a policy affects, why it behaved the way it did, or what to change when a violation appears.',
+    'When I started, the plugin listed policies, reports and violations. Operators still had to trace a violation back to the resource and rule by hand.',
   deliverables: [
-    'Policy Impact Map, showing exactly which cluster resources a policy matches and the rule that matched them.',
-    'Violation drill down, tracing a rejected resource to the rule that failed it and the change that would fix it.',
-    'Prometheus integration, putting live policy engine health next to the existing compliance data.',
-    'Detail views for Kyverno v2 CEL based policies, which the plugin does not currently render.',
-    'Kyverno registered as a source in the Headlamp Map view.',
-    'Full internationalisation coverage and accessibility work across every component.',
+    'Built the Policy Impact Map to show which cluster resources matched each policy and which rules applied.',
+    'Added a violation drill-down that traced a failed policy check to the rule that rejected the resource.',
+    'Integrated Prometheus metrics to show policy engine health alongside compliance data.',
+    'Built detail views for Kyverno v2 policies written in CEL.',
+    'Registered Kyverno as a data source in the Headlamp Map view.',
+    'Improved accessibility and translation coverage across the plugin.',
   ],
   stack: ['React', 'TypeScript', 'Kubernetes', 'Kyverno', 'CEL', 'Prometheus', 'i18n', 'Accessibility'],
   links: [
@@ -173,7 +185,7 @@ export const HERO = {
   first: 'Athang',
   last: 'Kali',
   roles: ['Systems Engineer', 'Cloud Native / Backend', 'Open Source Contributor'],
-  affiliation: `LFX Mentee ${MENTORSHIP.term.split(' ')[0]} · CNCF Headlamp · KubeArmor`,
+  affiliation: `LFX alum · ${MENTORSHIP.completedAt} · CNCF Headlamp · KubeArmor`,
   typed: [
     'kernel adjacent systems in C++.',
     'Go services that hold under load.',
@@ -181,7 +193,7 @@ export const HERO = {
     'distributed fleet management.',
   ],
   summary:
-    'Systems focused software engineer and CNCF contributor, selected as an LFX mentee for 2026 Term 3 to extend the Headlamp Kyverno plugin. My open source work spans security policy enforcement, plugin architecture and supply chain hardening. Proficient in Go and C++, with hands-on experience in kernel level systems programming, container orchestration internals and Kubernetes ecosystem development.',
+    `I build systems software in Go and C++. During my LFX mentorship, I built the Policy Impact Map and violation drill-down for Headlamp’s Kyverno plugin. I completed the mentorship ${mentorshipResult}.`,
   seeking: 'Open to software engineering roles in Systems, Cloud Native and Backend Development.',
   stats: heroStats(live),
 }
@@ -210,6 +222,7 @@ export interface Project {
   blurb: string
   bullets: string[]
   stack: string[]
+  architecture: DiagramId
   github: string | null
   live: string | null
 }
@@ -226,22 +239,39 @@ export const PROJECT_LIST: Project[] = [
       'Remote command execution secured with HMAC-SHA256 request signing, constant time verification and a server side whitelist',
       'Dual observability pipelines: a custom PostgreSQL backed dashboard alongside self hosted Prometheus and Grafana scraping',
     ],
-    stack: ['C++', 'Drogon', 'systemd', 'PostgreSQL', 'Prometheus', 'Grafana', 'HMAC-SHA256'],
+    stack: ['C++', 'Drogon', 'React', 'systemd', 'PostgreSQL', 'Prometheus', 'Grafana', 'HMAC-SHA256'],
+    architecture: 'fleet',
     github: 'https://github.com/Athang69/Distributed-Linux-Fleet-Management',
     live: null,
   },
   {
-    tags: ['Systems', 'C++', 'Concurrency'],
+    tags: ['Trading systems', 'C++20', 'Team project'],
+    title: 'OrderBook Matching Engine',
+    blurb:
+      'A paper trading platform for Indian equities. Traders place market and limit orders with virtual funds while a C++ engine simulates fills using live NSE prices and reported volume.',
+    bullets: [
+      'Matches orders by best price first, then arrival time within each price level',
+      'Stores prices in integer paise, queues orders in a preallocated pool and indexes them by ID for cancellation',
+      'Checks cash, holdings and margin before accepting an order, then tracks charges and profit or loss on simulated fills',
+    ],
+    stack: ['C++20', 'Python', 'FastAPI', 'WebSockets', 'React', 'TypeScript'],
+    architecture: 'orderbook',
+    github: 'https://github.com/Athang69/OrderBook-Matching-Engine',
+    live: null,
+  },
+  {
+    tags: ['Systems', 'C++', 'File I/O'],
     title: 'File Encrypter / Decrypter',
     blurb:
-      'A C++ CLI utility for protecting sensitive files at rest through recursive directory encryption, using a producer consumer task queue with POSIX fork() to cut encryption time across large directory trees.',
+      'A C++ command-line experiment in file I/O and task queues. It walks a directory tree and applies a reversible byte shift to each file.',
     bullets: [
       'Recursive directory encryption driven by a producer consumer task queue',
-      'POSIX fork() parallelism, measurably cutting time across large trees',
+      'Processes files sequentially and updates each one in place',
       'Flexible key derivation supporting hex, decimal and UTF-8 key material',
       'RAII smart pointers and move semantics transferring file stream ownership safely across IO, Task and ProcessManagement layers',
     ],
-    stack: ['C++', 'POSIX', 'RAII', 'Parallel Processing', 'CLI'],
+    stack: ['C++', 'RAII', 'std::filesystem', 'File I/O', 'CLI'],
+    architecture: 'files',
     github: 'https://github.com/Athang69/file_encrypter_decrypter',
     live: null,
   },
@@ -257,6 +287,7 @@ export const PROJECT_LIST: Project[] = [
       'Containerised with Docker Compose for reproducible deployment',
     ],
     stack: ['Go', 'Fiber', 'Redis', 'Docker', 'Docker Compose'],
+    architecture: 'shortener',
     github: 'https://github.com/Athang69/shorten-url-fiber-redis',
     live: null,
   },
@@ -264,14 +295,15 @@ export const PROJECT_LIST: Project[] = [
     tags: ['Full Stack', 'MERN', 'Fintech'],
     title: 'Expense Tracker System',
     blurb:
-      'A full stack MERN expense manager: track income and spending, then read it back as interactive Chart.js breakdowns, with JWT auth and bcrypt hashed passwords guarding every route.',
+      'A full stack MERN expense manager: track income and spending, then read it back as interactive Recharts dashboards, with JWT auth and bcrypt hashed passwords guarding every route.',
     bullets: [
       'MongoDB, Express, React and Node end to end',
-      'Chart.js visualisations for income versus expense trends and category breakdowns',
+      'Recharts visualisations for income, spending and account balance',
       'JWT and bcrypt authentication protecting all financial data',
       'Reworked MongoDB queries cutting read latency by roughly 15%',
     ],
-    stack: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'Chart.js', 'JWT'],
+    stack: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'Recharts', 'JWT'],
+    architecture: 'expenses',
     github: 'https://github.com/Athang69/Expense-Tracker',
     live: 'https://expense-tracker-lemon-eta-39.vercel.app/',
   },
@@ -313,7 +345,7 @@ const REPO_META: Record<string, RepoMeta> = {
     order: 1,
     tag: 'CNCF Plugin Ecosystem',
     blurb:
-      'The official Headlamp plugins repository, and where my LFX mentorship work lands. The Kyverno plugin is the focus: turning a read only dashboard into something an operator can actually troubleshoot with.',
+      'During my LFX mentorship, I extended the Kyverno plugin so operators could trace policy violations to the rules and resources involved directly in Headlamp.',
     wins: [],
     featured: [
       { number: 1294, note: 'The policy impact aggregation module, with unit tests, behind the Policy Impact Map.' },
@@ -415,11 +447,11 @@ function experienceList(s: LiveStats): ExperienceEntry[] {
       role: MENTORSHIP.role,
       org: MENTORSHIP.org,
       mode: MENTORSHIP.term,
-      current: true,
+      current: false,
       featured: true,
       link: { label: 'About LFX Mentorship', url: MENTORSHIP.links[0].url },
       bullets: [
-        `Selected through the Linux Foundation mentorship programme for ${MENTORSHIP.project}, working with Headlamp maintainers on the plugin operators use to manage Kyverno policies.`,
+        `Completed the LFX mentorship ${mentorshipResult} for Headlamp’s Kyverno plugin.`,
         ...MENTORSHIP.deliverables,
       ],
       stack: MENTORSHIP.stack,
@@ -559,16 +591,16 @@ function heroStats(s: LiveStats) {
 }
 
 function aboutIntro(s: LiveStats) {
-  return `I work on systems software, mostly in Go and C++, close to the metal: kernel level programming, container orchestration internals and distributed agents. Most of that work happens in the open, across CNCF projects like Headlamp and KubeArmor, where ${s.totalMerged} of my pull requests have been merged. That work led to an LFX mentorship with CNCF for 2026 Term 3, building policy visualisation into the Headlamp Kyverno plugin. I am in my final year of an engineering degree, and I spend most of it writing code that ships.`
+  return `I work on systems software, mostly in Go and C++, close to the metal: kernel level programming, container orchestration internals and distributed agents. Most of that work happens in the open, across CNCF projects like Headlamp and KubeArmor, where ${s.totalMerged} of my pull requests have been merged. In ${MENTORSHIP.completedAt}, I completed my LFX mentorship with CNCF, where I built policy visualisation tools for Headlamp’s Kyverno plugin. I am in my final year of an engineering degree, and I spend most of it writing code that ships.`
 }
 
 function aboutFocus(s: LiveStats) {
   return [
-    { icon: '01', text: 'LFX mentee for CNCF 2026 Term 3, building the Policy Impact Map and violation drill down for the Headlamp Kyverno plugin' },
+    { icon: '01', text: 'Kubernetes policy visualisation and troubleshooting, based on my LFX work on Headlamp’s Kyverno plugin' },
     { icon: '02', text: 'Plugin architecture, Helm internals and frontend stability in Headlamp, the CNCF Kubernetes dashboard' },
     { icon: '03', text: 'Runtime security in KubeArmor: policy enforcement, container lifecycle events, CI reliability' },
     { icon: '04', text: 'Supply chain hardening through SLSA, OpenSSF Scorecard and signed release artifacts' },
-    { icon: '05', text: 'C++ systems work: distributed Linux fleet agents and parallel file processing' },
+    { icon: '05', text: 'C++ systems work: distributed Linux fleet agents and file processing' },
     { icon: '06', text: `LeetCode ${s.leetcode.rating} rating, top ${s.leetcode.topPercentage}%, ${s.leetcode.solved} problems solved` },
     { icon: '07', text: 'Happy to talk about Go, C++, Kubernetes internals or eBPF' },
   ]

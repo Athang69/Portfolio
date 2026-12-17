@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSiteData } from '@/lib/use-site-data'
 import {
-  ABOUT, EXPERIENCE_LIST, FILES, HERO, LEETCODE, LINKS, MENTORSHIP, OSS, PROJECT_LIST,
-  PUBLICATIONS, RESUME, SKILL_GROUPS, TOTAL_MERGED, TOTAL_OPEN, WORKSPACE,
+  ABOUT, FILES, HERO, LINKS, MENTORSHIP, PROJECT_LIST,
+  PUBLICATIONS, RESUME, SKILL_GROUPS, WORKSPACE,
   type FileId,
 } from '@/lib/ide-data'
 import { CloseIcon } from './icons'
@@ -34,16 +34,19 @@ function usePanelHeight(rootRef: React.RefObject<HTMLDivElement | null>) {
   const available = () => rootRef.current?.parentElement?.clientHeight ?? 0
 
   useEffect(() => {
-    const space = available()
-    if (!space) return
-    const saved = Number(localStorage.getItem(HEIGHT_KEY))
-    setHeight(clamp(saved > 0 ? saved : space * DEFAULT_RATIO, space))
-
-    const onResize = () => setHeight((h) => (h === null ? h : clamp(h, available())))
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    const container = rootRef.current?.parentElement
+    if (!container) return
+    let saved = 0
+    try { saved = Number(localStorage.getItem(HEIGHT_KEY)) } catch {}
+    const observer = new ResizeObserver(() => {
+      const space = container.clientHeight
+      if (!space) return
+      const initial = saved > 0 ? saved : space * DEFAULT_RATIO
+      setHeight((current) => clamp(current ?? initial, space))
+    })
+    observer.observe(container)
+    return () => observer.disconnect()
+  }, [rootRef])
 
   const commit = (h: number) => {
     setHeight(h)
@@ -146,7 +149,7 @@ export function Terminal({ onClose, onOpen }: { onClose: () => void; onOpen: (id
           { text: '  cat <file>    print a file summary' },
           { text: '  projects      list shipped projects' },
           { text: '  oss           open source contributions' },
-          { text: '  lfx           CNCF mentorship, 2026 Term 3' },
+          { text: `  lfx           Completed CNCF mentorship, ${MENTORSHIP.term}` },
           { text: '  skills        the stack' },
           { text: '  experience    work history' },
           { text: '  contact       how to reach me' },
@@ -183,6 +186,7 @@ export function Terminal({ onClose, onOpen }: { onClose: () => void; onOpen: (id
       case 'ls':
         push(
           { text: 'src/    ' + FILES.filter((f) => f.folder === 'src').map((f) => f.name).join('  '), tone: 'blue' },
+          { text: 'diagrams/ ' + FILES.filter((f) => f.folder === 'diagrams').map((f) => f.name).join('  '), tone: 'blue' },
           { text: 'data/   ' + FILES.filter((f) => f.folder === 'data').map((f) => f.name).join('  '), tone: 'blue' },
           { text: './      README.md  ' + RESUME.name },
         )

@@ -19,7 +19,7 @@ const syne = Syne({
 
 const url = 'https://www.athangkali.me'
 const description =
-  `Systems engineer and CNCF contributor. LFX mentee for ${MENTORSHIP.term} on Headlamp Kyverno policy visualization. ${TOTAL_MERGED} merged pull requests across Headlamp and KubeArmor, LeetCode top ${LEETCODE.topPercentage}%.`
+  `Systems engineer and CNCF contributor. Completed the ${MENTORSHIP.program} in ${MENTORSHIP.completedAt}, building policy visualization tools for Headlamp’s Kyverno plugin. ${TOTAL_MERGED} merged pull requests across Headlamp and KubeArmor, LeetCode top ${LEETCODE.topPercentage}%.`
 
 export const metadata: Metadata = {
   metadataBase: new URL(url),

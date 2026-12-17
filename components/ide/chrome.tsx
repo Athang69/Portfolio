@@ -14,6 +14,9 @@ export const THEMES = [
   { id: 'nord', name: 'Nord', glyph: '🧊', mode: 'dark' },
   { id: 'gruvbox', name: 'Gruvbox', glyph: '🔥', mode: 'dark' },
   { id: 'dracula', name: 'Dracula', glyph: '🧛', mode: 'dark' },
+  { id: 'jade', name: 'Midnight Jade', glyph: '🌿', mode: 'dark' },
+  { id: 'ember', name: 'Ember', glyph: '🌋', mode: 'dark' },
+  { id: 'sakura', name: 'Sakura', glyph: '🌸', mode: 'light' },
   { id: 'light', name: 'Athang Light', glyph: '☀️', mode: 'light' },
   { id: 'github-light', name: 'GitHub Light', glyph: '📄', mode: 'light' },
   { id: 'solarized-light', name: 'Solarized Light', glyph: '🍯', mode: 'light' },
@@ -109,15 +112,18 @@ export function TitleBar({ onPalette }: { onPalette: () => void }) {
 
 const MENUS: Record<string, { label: string; hint?: string; action?: string }[]> = {
   File: [
+    { label: 'Reopen Closed Tab', action: 'reopen' },
     { label: 'Open home.tsx', hint: 'Ctrl+1', action: 'home' },
-    { label: 'Open README.md', hint: 'Ctrl+8', action: 'readme' },
+    { label: 'Open README.md', hint: 'Ctrl+9', action: 'readme' },
     { label: 'Download Résumé', hint: '⤓', action: 'resume' },
   ],
   Edit: [
     { label: 'Find in portfolio', hint: 'Ctrl+K', action: 'palette' },
-    { label: 'Close all tabs', hint: 'Ctrl+W', action: 'closeall' },
+    { label: 'Close all tabs', action: 'closeall' },
   ],
   View: [
+    { label: 'Zen Mode', hint: 'Ctrl+Alt+Z', action: 'zen' },
+    { label: 'Toggle Visual Effects', action: 'effects' },
     { label: 'Toggle Sidebar', hint: 'Ctrl+B', action: 'sidebar' },
     { label: 'Toggle Terminal', hint: 'Ctrl+`', action: 'terminal' },
     { label: 'Command Palette', hint: 'Ctrl+K', action: 'palette' },
@@ -165,7 +171,7 @@ export function MenuBar({ onAction }: { onAction: (a: string) => void }) {
                 <button
                   key={it.label}
                   onClick={() => {
-                    it.action && onAction(it.action)
+                    if (it.action) onAction(it.action)
                     setOpen(null)
                   }}
                   className="flex w-full items-center justify-between gap-6 px-3 py-1 text-left text-[11px] text-text transition hover:bg-accent/25 hover:text-bright"
@@ -255,6 +261,9 @@ export function TabBar({
           <div
             key={id}
             onClick={() => onSelect(id)}
+            onMouseDown={(e) => { if (e.button === 1) e.preventDefault() }}
+            onAuxClick={(e) => { if (e.button === 1) onClose(id) }}
+            title={f.name + ' · Middle-click to close'}
             className={`group flex h-full min-w-[140px] cursor-pointer items-center gap-2 border-r border-line px-3 text-[12px] transition ${
               on ? 'tab-active bg-bg text-bright' : 'bg-bg2 text-dim hover:bg-bg3'
             }`}
@@ -299,8 +308,10 @@ export function Breadcrumb({ id }: { id: TabId }) {
 /* =========================================================== status bar */
 
 export function StatusBar({
-  file, themeId, onTheme, onTerminal, onAssistant,
+  file, themeId, onTheme, onTerminal, onAssistant, effects, onZen,
 }: {
+  effects: { motion: boolean; reduced: boolean; toggle: () => void }
+  onZen: () => void
   file: TabId
   themeId: ThemeId
   onTheme: () => void
@@ -329,6 +340,11 @@ export function StatusBar({
       <span className={cell}>⎇ main</span>
       <span className={`${cell} hidden sm:flex`}>↻ athang-kali/portfolio</span>
       <div className="flex-1" />
+      <button className={`${cell} hidden md:flex`} title="Zen Mode (Ctrl+Alt+Z)" onClick={onZen}>⛶ Zen</button>
+      <button className={cell} onClick={effects.toggle} disabled={effects.reduced} aria-label="Visual effects" aria-pressed={effects.motion}
+        title={effects.reduced ? 'Reduced motion is enabled on this device' : 'Toggle visual effects'}>
+        ✧ {effects.reduced ? 'Reduced' : effects.motion ? 'FX on' : 'FX off'}
+      </button>
       <button onClick={onAssistant} className={`${cell} hidden md:flex`}>
         ✦ Assistant
       </button>
@@ -355,7 +371,7 @@ export function ThemePicker({
   return (
     <div className="anim-fade fixed inset-0 z-[60] flex items-start justify-center bg-black/50 pt-24 backdrop-blur-[2px]" onClick={onClose}>
       <div
-        className="anim-pop w-[min(460px,92vw)] overflow-hidden rounded-lg border border-line bg-bg3 shadow-2xl shadow-black/70"
+        className="anim-pop w-[min(460px,92vw)] max-h-[78dvh] overflow-y-auto scroll-thin rounded-lg border border-line bg-bg3 shadow-2xl shadow-black/70"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="border-b border-line px-4 py-2.5 text-[11px] uppercase tracking-[0.14em] text-dim">

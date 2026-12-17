@@ -3,7 +3,7 @@ import Link from 'next/link'
 export default function NotFound() {
   return (
     <main className="flex h-dvh flex-col items-center justify-center bg-bg px-6 text-center">
-      <p className="text-[12px] text-gcm">// 404</p>
+      <p className="text-[12px] text-gcm">{'// 404'}</p>
 
       <h1 className="display mt-5 text-[clamp(2.4rem,7vw,4rem)] text-bright">File not found</h1>
 

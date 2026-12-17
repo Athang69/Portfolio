@@ -1,26 +1,32 @@
 {
-  "generatedAt": "2026-09-28T09:03:45.930Z",
+  "generatedAt": "2026-12-17T07:23:34.830Z",
   "leetcode": {
     "username": "AthangOP",
-    "solved": 610,
-    "easy": 234,
-    "medium": 319,
-    "hard": 57,
-    "ranking": 137797,
-    "rating": 1701,
-    "globalRanking": 121429,
-    "totalParticipants": 884439,
-    "topPercentage": 13.97,
-    "contests": 46
+    "solved": 666,
+    "easy": 249,
+    "medium": 358,
+    "hard": 59,
+    "ranking": 117123,
+    "rating": 1740,
+    "globalRanking": 101144,
+    "totalParticipants": 895773,
+    "topPercentage": 11.5,
+    "contests": 51
   },
   "oss": [
     {
       "repo": "kubernetes-sigs/headlamp",
-      "merged": 21,
-      "open": 6,
+      "merged": 22,
+      "open": 2,
       "firstMerged": "2026-04-07",
-      "lastMerged": "2026-07-27",
+      "lastMerged": "2026-11-25",
       "prs": [
+        {
+          "number": 7394,
+          "title": "frontend: NamespacesAutocomplete: Fix tooltip listing already-visible namespaces as hidden",
+          "url": "https://github.com/kubernetes-sigs/headlamp/pull/7394",
+          "mergedAt": "2026-11-25"
+        },
         {
           "number": 6656,
           "title": "ci: push-release-assets: Add cosign keyless signing for checksums",
@@ -150,38 +156,14 @@
       ],
       "openPrs": [
         {
-          "number": 7394,
-          "title": "frontend: NamespacesAutocomplete: Fix tooltip listing already-visible namespaces as hidden",
-          "url": "https://github.com/kubernetes-sigs/headlamp/pull/7394",
-          "mergedAt": null
-        },
-        {
-          "number": 6441,
-          "title": "backend: deps: Bump golang.org/x/crypto, oras-go, and Go toolchain to fix Scorecard vulnerabilities",
-          "url": "https://github.com/kubernetes-sigs/headlamp/pull/6441",
-          "mergedAt": null
-        },
-        {
           "number": 6430,
           "title": "frontend: common: Add ReadyStatusLabel component",
           "url": "https://github.com/kubernetes-sigs/headlamp/pull/6430",
           "mergedAt": null
         },
         {
-          "number": 6186,
-          "title": "ci: codeql: Add SAST workflow for Go and TypeScript",
-          "url": "https://github.com/kubernetes-sigs/headlamp/pull/6186",
-          "mergedAt": null
-        },
-        {
-          "number": 5917,
-          "title": "frontend: home: Fix missing key on ErrorBoundary and untranslated strings in cluster components",
-          "url": "https://github.com/kubernetes-sigs/headlamp/pull/5917",
-          "mergedAt": null
-        },
-        {
           "number": 5882,
-          "title": "docs: rework oidc.md into a focused configuration reference (#5816)",
+          "title": "docs: Separate OIDC configuration from troubleshooting",
           "url": "https://github.com/kubernetes-sigs/headlamp/pull/5882",
           "mergedAt": null
         }
@@ -189,49 +171,73 @@
     },
     {
       "repo": "headlamp-k8s/plugins",
-      "merged": 0,
-      "open": 6,
-      "firstMerged": null,
-      "lastMerged": null,
-      "prs": [],
-      "openPrs": [
+      "merged": 10,
+      "open": 0,
+      "firstMerged": "2026-10-11",
+      "lastMerged": "2026-11-27",
+      "prs": [
+        {
+          "number": 1493,
+          "title": "kyverno: components: Accessibility and English i18n completeness sweep",
+          "url": "https://github.com/headlamp-k8s/plugins/pull/1493",
+          "mergedAt": "2026-11-27"
+        },
+        {
+          "number": 1446,
+          "title": "kyverno: components: Register Kyverno as a Map view source",
+          "url": "https://github.com/headlamp-k8s/plugins/pull/1446",
+          "mergedAt": "2026-11-24"
+        },
+        {
+          "number": 1433,
+          "title": "kyverno: components: Add Violation Drill-Down dialog",
+          "url": "https://github.com/headlamp-k8s/plugins/pull/1433",
+          "mergedAt": "2026-11-17"
+        },
+        {
+          "number": 1351,
+          "title": " kyverno: Add Policy Impact panel to policy detail view",
+          "url": "https://github.com/headlamp-k8s/plugins/pull/1351",
+          "mergedAt": "2026-11-05"
+        },
         {
           "number": 1310,
           "title": "kyverno: Add Prometheus-backed policy engine health metrics",
           "url": "https://github.com/headlamp-k8s/plugins/pull/1310",
-          "mergedAt": null
+          "mergedAt": "2026-11-05"
         },
         {
           "number": 1306,
           "title": "kyverno: Add list and detail views for namespaced CEL policy kinds",
           "url": "https://github.com/headlamp-k8s/plugins/pull/1306",
-          "mergedAt": null
+          "mergedAt": "2026-10-12"
         },
         {
           "number": 1294,
           "title": "kyverno: resources: Add policy impact aggregation module with unit tests",
           "url": "https://github.com/headlamp-k8s/plugins/pull/1294",
-          "mergedAt": null
+          "mergedAt": "2026-10-27"
         },
         {
           "number": 1281,
           "title": "kyverno: i18n: Fix broken interpolation and stale column caching",
           "url": "https://github.com/headlamp-k8s/plugins/pull/1281",
-          "mergedAt": null
+          "mergedAt": "2026-10-18"
         },
         {
           "number": 1084,
           "title": "kyverno: reports: Remove pages for nonexistent CRDs",
           "url": "https://github.com/headlamp-k8s/plugins/pull/1084",
-          "mergedAt": null
+          "mergedAt": "2026-10-11"
         },
         {
           "number": 909,
           "title": "prometheus: Settings: Fix connection test crash on plain-text response",
           "url": "https://github.com/headlamp-k8s/plugins/pull/909",
-          "mergedAt": null
+          "mergedAt": "2026-10-11"
         }
-      ]
+      ],
+      "openPrs": []
     },
     {
       "repo": "kubearmor/KubeArmor",
@@ -359,6 +365,6 @@
       ]
     }
   ],
-  "totalMerged": 31,
-  "totalOpen": 21
+  "totalMerged": 42,
+  "totalOpen": 11
 }

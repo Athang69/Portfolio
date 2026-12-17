@@ -15,6 +15,7 @@ const GROUPS: { title: string; rows: [string, string][] }[] = [
   {
     title: 'Panels',
     rows: [
+      ['Ctrl Alt Z', 'Toggle Zen Mode'],
       ['Ctrl B', 'Toggle sidebar'],
       ['Ctrl `', 'Toggle terminal'],
       ['Ctrl I', 'Toggle assistant'],
